@@ -1,17 +1,6 @@
 // Between Years — small enhancements. The site works without this file.
 
-// TODO: paste your TestFlight public link here; every "Join the beta" button uses it.
-const BETA_URL = '';
-
 (function () {
-  if (BETA_URL) {
-    document.querySelectorAll('[data-beta]').forEach((a) => {
-      a.href = BETA_URL;
-      a.target = '_blank';
-      a.rel = 'noopener';
-    });
-  }
-
   document.querySelectorAll('[data-year]').forEach((el) => {
     el.textContent = new Date().getFullYear();
   });
@@ -77,7 +66,7 @@ const BETA_URL = '';
     });
   });
   const playHome = async () => {
-    home.querySelectorAll('.prompt, .pill-nav').forEach((e) => e.classList.add('on'));
+    home.querySelectorAll('.p-streak, .prompt, .pill-nav').forEach((e) => e.classList.add('on'));
     if (still) {
       years.forEach((y) => { y.classList.add('on', 'out'); y.querySelector('.dot').classList.add('on'); });
       return;

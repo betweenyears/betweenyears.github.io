@@ -8,6 +8,11 @@
 @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("../assets/fonts/Inter-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "Newsreader"; src: url("../assets/fonts/Newsreader-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "App Display"; src: url("../assets/fonts/NewsreaderDisplay-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "App Subhead"; src: url("../assets/fonts/NewsreaderSubhead-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("../assets/fonts/Geist-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("../assets/fonts/Geist-Medium.ttf") format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Geist"; src: url("../assets/fonts/Geist-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
 
 :root {
   --paper: #FBF8F4;
@@ -92,7 +97,8 @@ a { color: inherit; }
 .site-header.scrolled { border-bottom-color: var(--card-border); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--serif); font-size: 20px; font-weight: 500; }
-.brand img { width: 32px; height: 32px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.brand .mark { width: 32px; height: 32px; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.12); }
+.brand .wordmark { height: 22px; width: auto; margin-top: 3px; }
 .nav { display: flex; align-items: center; gap: 24px; font-size: 15px; }
 .nav a { text-decoration: none; color: var(--muted); transition: color .2s; }
 .nav a:hover, .nav a[aria-current="page"] { color: var(--ink); }
@@ -105,6 +111,7 @@ a { color: inherit; }
   transition: transform .2s, box-shadow .2s; box-shadow: 0 6px 20px rgba(30, 28, 26, 0.18);
 }
 .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(30, 28, 26, 0.22); }
+.btn svg { width: 20px; height: 20px; flex: 0 0 20px; }
 .nav .btn { padding: 8px 16px; font-size: 14px; color: var(--paper); }
 .btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--card-border); }
 .btn-ghost:hover { box-shadow: inset 0 0 0 1px var(--faint); }
@@ -134,44 +141,45 @@ em.accent { font-style: italic; color: var(--accent-ink); }
   box-shadow: 0 30px 80px rgba(30, 28, 26, 0.25), inset 0 0 0 1.5px rgba(255,255,255,.08);
 }
 .screen {
+  font-family: "Geist", var(--sans);
   position: relative; aspect-ratio: 920 / 2000; border-radius: 36px; overflow: hidden; container-type: inline-size;
   color: #1E1C1A; background: linear-gradient(168deg, #D9E2EF 0%, #D3DBEC 45%, #C5CAEA 100%);
 }
 .ui { position: absolute; inset: 0; text-align: left; padding: 18.5cqw 5cqw 0; display: flex; flex-direction: column; gap: 4.5cqw; }
-.island { position: absolute; top: 3.5cqw; left: 34.4cqw; width: 31.2cqw; height: 9.1cqw; border-radius: 99cqw; background: #000; }
-.status-time { position: absolute; top: 6cqw; left: 12.8cqw; font-size: 4.4cqw; line-height: 1; font-weight: 600; letter-spacing: -0.01em; color: #000; }
-.status-icons { position: absolute; top: 6cqw; right: 8.6cqw; width: 19.6cqw; height: 4.35cqw; }
+.island { position: absolute; top: 3.2cqw; left: 35.7cqw; width: 28.6cqw; height: 8.4cqw; border-radius: 99cqw; background: #000; }
+.status-time { position: absolute; top: 5.3cqw; left: 14.7cqw; font-size: 4.4cqw; line-height: 1; font-weight: 600; letter-spacing: -0.01em; color: #000; }
+.status-icons { position: absolute; top: 5.2cqw; right: 8.6cqw; width: 19.6cqw; height: 4.35cqw; }
+
+/* Home screen, as the app draws it: px of an 1186px-wide screenshot / 11.86 = cqw */
+.phone-home .screen { aspect-ratio: 1320 / 2868; color: #4A362B;
+  background:
+    radial-gradient(70% 30% at 90% 27%, rgba(248, 244, 250, .95), transparent 70%),
+    radial-gradient(75% 35% at 100% 80%, rgba(224, 190, 238, .9), transparent 70%),
+    linear-gradient(165deg, #DCCDF0 0%, #E6DDF2 30%, #D6D0EC 70%, #E2D6EE 100%); }
+.phone-home .ui { padding: 25cqw 4.6cqw 0; gap: 2.8cqw; }
+.p-streak { position: absolute; top: 16.9cqw; right: 4.6cqw; height: 7.3cqw; display: flex; align-items: center; gap: 2.2cqw; padding: 0 3cqw 0 3.3cqw; border-radius: 99cqw;
+  background: #FFE7D9; border: 1px solid #F6CDB2; box-shadow: 0 .6cqw 1.6cqw rgba(217, 99, 46, 0.14); color: #7A3F1D; font-size: 2.8cqw; font-weight: 600; }
+.p-streak svg { width: 3.6cqw; height: 3.6cqw; }
+.prompt { text-align: center; margin-bottom: 5cqw; }
+.p-date { font-family: "App Display", var(--quote); font-size: 11.2cqw; line-height: 11cqw; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
+.p-q { font-family: "App Subhead", var(--quote); font-size: 5.6cqw; line-height: 7.1cqw; margin-top: 4cqw; }
 
 .g-card {
-  background: linear-gradient(135deg, rgba(251, 252, 254, 0.8), rgba(244, 246, 251, 0.6));
-  border: 1px solid rgba(255, 255, 255, 0.9); border-radius: 6.1cqw;
-  box-shadow: 0 1.6cqw 4.5cqw rgba(80, 90, 130, 0.09);
+  background: linear-gradient(135deg, rgba(250, 248, 252, 0.72), rgba(242, 238, 247, 0.55));
+  border: 1px solid rgba(255, 255, 255, 0.85); border-radius: 5.9cqw;
+  box-shadow: 0 1.6cqw 4.5cqw rgba(100, 80, 130, 0.09);
 }
-.prompt { padding: 8.4cqw 5cqw 5.6cqw; text-align: center; background: rgba(253, 253, 254, 0.93); margin-bottom: -0.4cqw; }
-.p-date { font-family: var(--serif); font-weight: 600; font-size: 9.8cqw; line-height: 1; letter-spacing: -0.01em; font-variant-numeric: lining-nums; }
-.p-q { font-family: var(--quote); font-style: italic; font-size: 5cqw; line-height: 6.95cqw; margin-top: 3.4cqw; color: #2A2725; }
-.p-streak { margin: 1.6cqw 1.2cqw 0 auto; width: max-content; height: 7.6cqw; display: flex; align-items: center; gap: 1.5cqw; padding: 0 3.3cqw 0 2.9cqw; border-radius: 99cqw;
-  background: linear-gradient(#FFF0E5, #FFE3D0); border: 1px solid #F6CDB2; box-shadow: 0 .6cqw 1.6cqw rgba(217, 99, 46, 0.14);
-  color: #8A4720; font-size: 2.7cqw; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-.p-streak svg { width: 3.6cqw; height: 3.6cqw; }
-
-.note-stack { position: relative; }
-.note-stack::after { content: ""; position: absolute; left: 5.2cqw; right: 5.2cqw; bottom: -2.1cqw; height: 7cqw; border-radius: 0 0 5cqw 5cqw;
-  background: #E4E9F3; box-shadow: 0 1cqw 2.4cqw rgba(80, 90, 130, 0.07); transform: rotate(-0.6deg); transform-origin: right bottom; z-index: 0;
-  transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .3s ease; }
-.js .note-stack:not(.out)::after { transform: translateY(-3cqw); opacity: 0; }
-.note-stack .yr-card { position: relative; z-index: 1; }
-.yr-card { background: linear-gradient(135deg, #F7F9FC, #EEF1F8); height: 32.3cqw; padding: 3.9cqw 5.4cqw 1.6cqw 4.35cqw; display: flex; flex-direction: column; }
+.yr-card { height: 29.5cqw; flex: none; padding: 3cqw 3.9cqw 1.6cqw; display: flex; flex-direction: column; }
 .yr-head { display: flex; align-items: baseline; gap: 2.2cqw; }
-.yr { font-family: var(--serif); font-weight: 600; font-size: 5.2cqw; line-height: 1.1; font-variant-numeric: lining-nums; }
-.wd { font-size: 2.5cqw; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: #6E6A66; }
-.dot { margin-left: auto; align-self: center; width: 2cqw; height: 2cqw; border-radius: 50%; background: var(--c); box-shadow: 0 0 1.6cqw var(--c); }
-.yr-card p { margin: auto 0; font-size: 3.7cqw; line-height: 5.5cqw; letter-spacing: .01em; color: #262321; }
+.yr { font-family: "App Subhead", var(--quote); font-size: 5.4cqw; line-height: 1.1; letter-spacing: .02em; font-variant-numeric: lining-nums; }
+.wd { font-size: 2.6cqw; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #6B5A50; }
+.dot { margin: 0 1.8cqw 0 auto; align-self: center; width: 1.85cqw; height: 1.85cqw; border-radius: 50%; background: var(--c); box-shadow: 0 0 1.8cqw var(--c); }
+.yr-card p { margin: auto 0; font-size: 3.5cqw; line-height: 5cqw; }
 
-.pill-nav { position: absolute; left: 16.1cqw; bottom: 13.6cqw; width: 67.8cqw; height: 14.8cqw; padding: 0 1.65cqw; display: flex; align-items: center; justify-content: space-between;
-  border-radius: 99cqw; background: #FEFCF9; box-shadow: 0 2cqw 6cqw rgba(80, 90, 130, 0.14); }
-.pill-nav span { width: 21.4cqw; height: 11.5cqw; border-radius: 99cqw; display: grid; place-items: center; color: #7D7873; }
-.pill-nav span.on { background: #F2EFEB; color: #2B2826; }
+.pill-nav { position: absolute; left: 16cqw; bottom: 12.3cqw; width: 68cqw; height: 13.5cqw; padding: 0 1.4cqw; display: flex; align-items: center; justify-content: space-between;
+  border-radius: 99cqw; background: #FFFCF8; box-shadow: 0 2cqw 6cqw rgba(100, 80, 130, 0.14); }
+.pill-nav span { width: 21.6cqw; height: 10.7cqw; border-radius: 99cqw; display: grid; place-items: center; color: #6B5A50; }
+.pill-nav span.on { background: #F3EFEC; color: #4A362B; }
 .pill-nav svg { width: 5cqw; height: 5cqw; }
 
 /* Hero phone: each year arrives and is typed, one after another (main.js adds the classes) */
@@ -198,11 +206,11 @@ em.accent { font-style: italic; color: var(--accent-ink); }
     linear-gradient(180deg, #0E0A1F 0%, #221640 55%, #3A2560 100%);
 }
 .constellation { position: absolute; inset: 0; width: 100%; height: 100%; }
-.c-date { font-family: var(--sans); font-weight: 400; font-size: 50px; letter-spacing: 11px; fill: #DCE3F2; fill-opacity: .82; }
+.c-date { font-family: "Geist", var(--sans); font-weight: 400; font-size: 50px; letter-spacing: 11px; fill: #DCE3F2; fill-opacity: .82; }
 #h2 stop, #lineGlow stop:last-child { stop-color: var(--today); }
 #lineCore stop:last-child { stop-color: var(--today-core); }
 .t-core { fill: var(--today-core); }
-.c-label { font-family: var(--serif); font-weight: 500; font-size: 36px; letter-spacing: 2.7px; fill: #fff; fill-opacity: .6; }
+.c-label { font-family: "App Subhead", var(--quote); font-weight: 400; font-size: 36px; letter-spacing: 2.7px; fill: #fff; fill-opacity: .6; }
 .c-todaylabel { font-style: italic; letter-spacing: 0; fill-opacity: .9; }
 .c-line { stroke-dasharray: 1; stroke-dashoffset: 0; }
 .c-shoot { opacity: 0; }
@@ -231,7 +239,7 @@ em.accent { font-style: italic; color: var(--accent-ink); }
 .track { display: flex; gap: 14px; list-style: none; margin: 0; padding: 4px 14px 4px 0; }
 .track li { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; padding: 11px 22px; border-radius: 999px; background: var(--card); border: 1px solid var(--card-border); }
 .q-date { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--accent-ink); }
-.q-text { font-family: var(--quote); font-style: italic; font-size: 19px; color: var(--ink-soft); }
+.q-text { font-family: "App Subhead", var(--quote); font-size: 19px; color: var(--ink-soft); }
 @keyframes marquee { to { transform: translateX(-50%); } }
 html:not(.js) .marquee { width: auto; }
 html:not(.js) .track { flex-wrap: wrap; justify-content: center; padding: 0 16px; }

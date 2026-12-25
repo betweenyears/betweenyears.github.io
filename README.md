@@ -13,8 +13,7 @@ Product site for the Between Years app (three-year diary). Plain HTML/CSS/JS, no
 
 Search for `TODO` and fill in:
 
-1. TestFlight public link → set `BETA_URL` in `js/main.js` (every "Join the beta" button uses it)
-2. Support email → `privacy.html`, `support.html`
+1. Support email → `privacy.html`, `support.html`
 
 ## Preview
 
