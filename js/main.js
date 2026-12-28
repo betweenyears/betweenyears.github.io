@@ -86,69 +86,161 @@
     }
   };
 
-  // Night sky: the colour bar sets the colour of today's star.
-  const MOODS = [[0, '#A98BFF'], [0.17, '#7FA2FF'], [0.33, '#6FD3E6'], [0.5, '#F5EFE4'], [0.67, '#FF9A8A'], [0.83, '#FFAE52'], [1, '#FFD45C']];
+  // Night sky: a score from 1 to 10 sets the colour of today's star.
+  // Five flat colours and words, two scores to each, as in the app (mood_color.dart).
+  const MOODS = ['#5149A6', '#7A97D8', '#88BAB2', '#F1DA92', '#F29B3F'];
+  const WORDS = ['Heavy', 'Low', 'Okay', 'Good', 'Glowing'];
+  const stepOf = (score) => Math.floor((Math.min(10, Math.max(1, score)) - 1) / 2);
   const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const mix = (a, b, t) => {
     const x = rgb(a), y = rgb(b);
     return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
   };
-  const moodAt = (t) => {
-    for (let i = 1; i < MOODS.length; i++) {
-      if (t <= MOODS[i][0]) return mix(MOODS[i - 1][1], MOODS[i][1], (t - MOODS[i - 1][0]) / (MOODS[i][0] - MOODS[i - 1][0]));
-    }
-    return MOODS[MOODS.length - 1][1];
+  // For words on the night sky: the dark colours lightened to read.
+  const inkOf = (c) => {
+    const [r, g, b] = rgb(c);
+    return mix(c, '#FFFFFF', Math.min(1, Math.max(0, 0.62 - (0.30 * r + 0.59 * g + 0.11 * b) / 255)));
   };
-  const night = document.querySelector('.night');
-  const range = document.querySelector('.mood-range');
-  let touched = false;
-  const setMood = (v) => {
-    const c = moodAt(Math.min(1, Math.max(0, v / 100)));
-    night.style.setProperty('--today', c);
-    night.style.setProperty('--today-core', mix('#FFFFFF', c, 0.65)); // pale core, like the app's stars
-  };
-  if (range) {
-    range.addEventListener('input', () => setMood(+range.value));
-    ['pointerdown', 'keydown', 'touchstart'].forEach((ev) =>
-      range.addEventListener(ev, () => { touched = true; }, { passive: true }));
-    setMood(+range.value);
-  }
-  // The knob appears, then slides left and right once to show it can be moved.
-  const hintMood = async () => {
-    if (!range) return;
-    range.classList.add('ready');
-    if (still) return;
-    await sleep(700);
-    const home0 = +range.value;
-    const stops = [home0, 18, 94, home0];
-    for (let k = 1; k < stops.length && !touched; k++) {
-      await new Promise((done) => {
-        const t0 = performance.now(), from = stops[k - 1], to = stops[k], dur = 1100;
-        const step = (now) => {
-          if (touched) return done();
-          const u = Math.min(1, (now - t0) / dur);
-          const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-          range.value = from + (to - from) * e;
-          setMood(+range.value);
-          if (u < 1) requestAnimationFrame(step); else done();
-        };
-        requestAnimationFrame(step);
-      });
-    }
+  const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  // The colour deepened for glow, so a pastel still reads as colour on the night.
+  const deepOf = (c) => {
+    const [r, g, b] = rgb(c).map((v) => v / 255);
+    const hi = Math.max(r, g, b), lo = Math.min(r, g, b), d = hi - lo;
+    const w = Math.min(1, d / 0.3);
+    let l = (hi + lo) / 2, sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+    let h = !d ? 0 : hi === r ? 60 * (((g - b) / d + 6) % 6) : hi === g ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+    if (h > 41 && h < 70) h += (41 - h) * w;
+    sat = Math.min(1, sat + 0.15 * w);
+    l *= 1 - 0.15 * w;
+    const f = (n) => { const k = (n + h / 30) % 12; return 255 * (l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+    return hex([f(0), f(8), f(4)]);
   };
 
-  // Hint once: after today's star has landed and while the bar is on screen.
-  let landed = false, barSeen = false, hinted = false;
-  const maybeHint = () => {
-    if (landed && barSeen && !hinted) { hinted = true; hintMood(); }
-  };
-  if (range && 'IntersectionObserver' in window) {
-    new IntersectionObserver((entries) => {
-      barSeen = entries.some((e) => e.isIntersecting);
-      maybeHint();
-    }, { threshold: 1 }).observe(range);
-  } else {
-    barSeen = true;
+  // The app's horizon (mood_horizon.dart): slide the sun along a planet's rim to rate the day.
+  const night = document.querySelector('.night');
+  const horizon = document.querySelector('.horizon');
+  if (horizon) {
+    const canvas = horizon.querySelector('canvas'), ctx = canvas.getContext('2d');
+    const label = horizon.querySelector('.h-score'), num = label.querySelector('b'), word = label.querySelector('span');
+    const touch = horizon.querySelector('.h-touch'), range = horizon.querySelector('.mood-range');
+    const placeOf = (score) => (score - 1) / 9;
+    const lookOf = (score) => ({ place: placeOf(score), color: MOODS[stepOf(score)] });
+    let score = +range.value, from = lookOf(score), to = from, began = -1e9, touched = false;
+    let W = 0, H = 0, k = 1; // k: one app point, on a 390-wide screen
+
+    const lookAt = (now) => {
+      const u = still ? 1 : Math.min(1, (now - began) / 220), e = 1 - Math.pow(1 - u, 3);
+      return { place: from.place + (to.place - from.place) * e, color: mix(from.color, to.color, e) };
+    };
+    const xAt = (place) => 28 * k + place * (W - 56 * k);
+    const rimY = (x) => { const r = W * 2.4, dx = x - W / 2; return H * 0.8 + r - Math.sqrt(r * r - dx * dx); };
+    const disc = (x, y, r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+    const glow = (x, y, r, color, a) => {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r), c = rgb(color).join();
+      g.addColorStop(0, `rgba(${c},${a})`); g.addColorStop(0.5, `rgba(${c},${a * 0.35})`); g.addColorStop(1, `rgba(${c},0)`);
+      disc(x, y, r, g);
+    };
+
+    const draw = (now) => {
+      if (!W) return;
+      const { place, color } = lookAt(now), light = deepOf(color);
+      const breath = still ? 0.5 : (Math.sin(now / 3000 * 2 * Math.PI) + 1) / 2;
+      const x = xAt(place), y = rimY(x), R = W * 2.4;
+      ctx.clearRect(0, 0, W, H);
+      // The better the day, the further its light reaches up the sky.
+      glow(x, y, W * (0.3 + 0.5 * place), light, (0.2 + 0.28 * place) * (0.9 + 0.2 * breath));
+      const ground = ctx.createLinearGradient(0, H * 0.8, 0, H);
+      ground.addColorStop(0, '#0E0C1A'); ground.addColorStop(1, '#07060C');
+      disc(W / 2, H * 0.8 + R, R, ground);
+      const rim = ctx.createLinearGradient(0, 0, W, 0);
+      MOODS.forEach((c, i) => rim.addColorStop(xAt((i * 2 + 0.5) / 9) / W, c));
+      ctx.strokeStyle = rim;
+      [[16, 0.07], [11, 0.12], [7, 0.22], [3, 1]].forEach(([w, a]) => {
+        ctx.globalAlpha = a; ctx.lineWidth = w * k;
+        ctx.beginPath(); ctx.arc(W / 2, H * 0.8 + R, R, -Math.PI / 2 - 0.25, -Math.PI / 2 + 0.25); ctx.stroke();
+      });
+      for (let s = 1; s <= 10; s++) {
+        const dx = xAt(placeOf(s));
+        ctx.globalAlpha = s === score ? 1 : 0.6;
+        disc(dx, rimY(dx) + 20 * k, (s === score ? 3.5 : 2.2) * k, MOODS[stepOf(s)]);
+      }
+      ctx.globalAlpha = 1;
+      glow(x, y, 34 * k, light, 0.75);
+      disc(x, y, 12 * k, '#FFFFFF');
+      disc(x, y, 9.5 * k, color);
+      label.style.transform = `translate(${Math.min(W - 52 * k, Math.max(52 * k, x))}px, ${y - H * 0.8}px)`;
+      num.style.color = inkOf(color);
+      night.style.setProperty('--today', color);
+      night.style.setProperty('--today-core', mix('#FFFFFF', color, 0.65)); // pale core, like the app's stars
+    };
+
+    const pick = (next) => {
+      next = Math.min(10, Math.max(1, next));
+      if (next === score) return;
+      const now = performance.now();
+      from = lookAt(now); to = lookOf(next); began = now; score = next;
+      range.value = next;
+      range.setAttribute('aria-valuetext', `${next}, ${WORDS[stepOf(next)]}`);
+      num.textContent = next; word.textContent = WORDS[stepOf(next)];
+      if (still) draw(now);
+    };
+
+    // Only draws while it is on screen.
+    let shown = false, frame = 0;
+    const loop = (now) => { draw(now); frame = shown && !still ? requestAnimationFrame(loop) : 0; };
+    const fit = () => {
+      const ratio = Math.min(3, window.devicePixelRatio || 1);
+      W = canvas.clientWidth; H = canvas.clientHeight; k = W / 390;
+      canvas.width = W * ratio; canvas.height = H * ratio;
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw(performance.now());
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        shown = entries[entries.length - 1].isIntersecting;
+        if (shown && !frame) frame = requestAnimationFrame(loop);
+      }).observe(canvas);
+    } else { shown = true; loop(performance.now()); }
+
+    // Keyboard and screen readers move the slider; a finger or mouse moves the sun.
+    range.addEventListener('input', () => { touched = true; pick(+range.value); });
+    range.addEventListener('keydown', () => { touched = true; });
+    const scoreAt = (e) => 1 + Math.round(9 * (e.clientX - canvas.getBoundingClientRect().left - 28 * k) / (W - 56 * k));
+    let startX = null, sliding = false;
+    touch.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      e.preventDefault();
+      touched = true; startX = e.clientX;
+      sliding = e.pointerType === 'mouse'; // a finger may only be scrolling past
+      touch.setPointerCapture(e.pointerId);
+      if (sliding) pick(scoreAt(e));
+    });
+    touch.addEventListener('pointermove', (e) => {
+      if (startX === null) return;
+      if (Math.abs(e.clientX - startX) > 6) sliding = true;
+      if (sliding) pick(scoreAt(e));
+    });
+    touch.addEventListener('pointerup', (e) => {
+      if (startX === null) return;
+      pick(scoreAt(e)); startX = null;
+    });
+    touch.addEventListener('pointercancel', () => { startX = null; });
+
+    // Once today's star has landed, the sun slides along once to show it can be moved.
+    horizon.demo = async () => {
+      if (still) return;
+      await sleep(500);
+      for (const stop of [2, 10, 8]) {
+        while (score !== stop) {
+          if (touched) return;
+          pick(score + Math.sign(stop - score));
+          await sleep(150);
+        }
+        await sleep(350);
+      }
+    };
   }
 
   // The sky phone shows today's date: the same date, across the years.
@@ -162,10 +254,11 @@
     el.classList.add('play');
     if (el.classList.contains('phone-home')) playHome();
     if (el.classList.contains('phone-sky')) {
-      if (still) { landed = true; maybeHint(); return; }
+      if (horizon) horizon.classList.add('on');
+      if (still) return;
       const motion = el.querySelector('animateMotion');
       if (motion && motion.beginElement) setTimeout(() => motion.beginElement(), 1000);
-      setTimeout(() => { landed = true; maybeHint(); }, 3300);
+      if (horizon) setTimeout(horizon.demo, 3300);
     }
   };
   const phones = document.querySelectorAll('.phone-home, .phone-sky');
@@ -188,7 +281,6 @@
   // A night sky in the app's mood colours.
   const sky = document.querySelector('.sky');
   if (sky) {
-    const moods = ['#A98BFF', '#7FA2FF', '#6FD3E6', '#F5EFE4', '#FF9A8A', '#FFAE52', '#FFD45C'];
     const frag = document.createDocumentFragment();
     for (let i = 0; i < 90; i++) {
       const s = document.createElement('i');
@@ -198,7 +290,7 @@
       s.style.cssText =
         `left:${Math.random() * 100}%;top:${Math.random() * 100}%;` +
         `width:${size}px;height:${size}px;` +
-        `color:${star ? moods[Math.floor(Math.random() * moods.length)] : '#F5EFE4'};` +
+        `color:${star ? MOODS[Math.floor(Math.random() * MOODS.length)] : '#F5EFE4'};` +
         `animation-delay:${(Math.random() * 4).toFixed(2)}s;animation-duration:${(3 + Math.random() * 3).toFixed(2)}s`;
       frag.appendChild(s);
     }

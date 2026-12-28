@@ -28,13 +28,12 @@
   --caret: #D2662E;
   --night: #0E0D0F;
   --night-2: #17151C;
-  --lavender: #A98BFF;
-  --periwinkle: #7FA2FF;
-  --ice: #6FD3E6;
-  --starlight: #F5EFE4;
-  --rose: #FF9A8A;
-  --amber: #FFAE52;
-  --gold: #FFD45C;
+  /* The five steps of the day's score, low to high */
+  --heavy: #5149A6;
+  --low: #7A97D8;
+  --okay: #88BAB2;
+  --good: #F1DA92;
+  --glowing: #F29B3F;
   --glow-a: rgba(169, 139, 255, 0.22);
   --glow-b: rgba(255, 174, 82, 0.20);
   --shadow: 0 1px 2px rgba(30, 28, 26, 0.04), 0 12px 40px rgba(30, 28, 26, 0.07);
@@ -197,7 +196,7 @@ em.accent { font-style: italic; color: var(--accent-ink); }
 @keyframes blink { 50% { opacity: .2; } }
 
 /* Night-sky phone: three years of the same day as one constellation */
-.phone-sky { width: 300px; box-shadow: 0 30px 90px rgba(0,0,0,.5), 0 0 80px rgba(180,140,232,.14), inset 0 0 0 1.5px rgba(255,255,255,.14); }
+.phone-sky { width: 340px; max-width: 100%; box-shadow: 0 30px 90px rgba(0,0,0,.5), 0 0 80px rgba(180,140,232,.14), inset 0 0 0 1.5px rgba(255,255,255,.14); }
 .sky-screen {
   background:
     radial-gradient(75% 40% at 85% 12%, rgba(180,140,232,.22), transparent 70%),
@@ -231,7 +230,7 @@ em.accent { font-style: italic; color: var(--accent-ink); }
 @keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(-480px, 349px); } }
 
 /* Question marquee */
-.questions { padding: 0 0 8px; }
+.questions { padding: 0 0 88px; }
 .marquee { display: flex; width: max-content; }
 .js .marquee { animation: marquee 70s linear infinite; }
 .questions:hover .marquee { animation-play-state: paused; }
@@ -247,50 +246,35 @@ html:not(.js) .track { flex-wrap: wrap; justify-content: center; padding: 0 16px
 /* Sections */
 section { padding: 104px 0; }
 .section-head { max-width: 640px; margin-bottom: 56px; }
-.center { text-align: center; margin-left: auto; margin-right: auto; }
-
-/* The idea: three years, side by side */
-.years { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.year {
-  background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 28px; box-shadow: var(--shadow);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-}
-.year .when { display: flex; align-items: center; justify-content: space-between; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
-.year blockquote { margin: 0; font-family: var(--quote); font-style: italic; font-size: 20px; line-height: 1.5; color: var(--ink-soft); }
-.year.later blockquote { color: var(--faint); }
-.question-card { text-align: center; margin: 0 auto 32px; max-width: 640px; }
-.question-card .date { font-size: 14px; color: var(--muted); letter-spacing: .06em; }
-.question-card .q { font-family: var(--serif); font-size: clamp(26px, 3.4vw, 36px); margin-top: 6px; }
 
 /* Night sky */
 .night { background: radial-gradient(120% 80% at 50% 0%, #1F1B2B 0%, var(--night) 60%); color: #F5F2EE; position: relative; overflow: hidden; }
-.night { --today: #FFA078; --today-core: #FFC1A7; }
+.night { --today: #F1DA92; --today-core: #F6E7B8; }
 .night .lead { color: #CFC8C0; }
-.night .eyebrow { color: var(--amber); }
+.night .eyebrow { color: var(--glowing); }
 .sky { position: absolute; inset: 0; pointer-events: none; }
 .sky i { position: absolute; border-radius: 50%; background: currentColor; box-shadow: 0 0 6px currentColor, 0 0 14px currentColor; animation: twinkle 4s ease-in-out infinite; opacity: .85; }
 .sky i.dust { box-shadow: none; opacity: .35; }
 @keyframes twinkle { 50% { opacity: .35; } }
 .night .wrap { position: relative; }
-.night-top { display: grid; grid-template-columns: 1.1fr 0.9fr; grid-template-areas: "text phone" "mood phone"; column-gap: 64px; }
-.night-text { grid-area: text; align-self: end; }
+.night-top { display: grid; grid-template-columns: 1.1fr 0.9fr; grid-template-areas: "text phone"; column-gap: 64px; }
+.night-text { grid-area: text; align-self: center; }
 .night-top .phone-sky { grid-area: phone; align-self: center; }
-.mood { grid-area: mood; align-self: start; }
-.mood-bar { margin-top: 32px; height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--lavender), var(--periwinkle), var(--ice), var(--starlight), var(--rose), var(--amber), var(--gold)); box-shadow: 0 0 24px rgba(245,239,228,.15); }
-.mood-hint { margin: 30px 0 0; font-size: 14px; color: #B9B2AA; }
-.mood-range { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 32px; margin: 4px 0 0; background: transparent; cursor: pointer; touch-action: pan-y; }
-.mood-range::-webkit-slider-runnable-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--lavender), var(--periwinkle), var(--ice), var(--starlight), var(--rose), var(--amber), var(--gold)); box-shadow: 0 0 24px rgba(245,239,228,.15); }
-.mood-range::-moz-range-track { height: 10px; border-radius: 999px; background: linear-gradient(90deg, var(--lavender), var(--periwinkle), var(--ice), var(--starlight), var(--rose), var(--amber), var(--gold)); box-shadow: 0 0 24px rgba(245,239,228,.15); }
-.mood-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -9px; border: 0; border-radius: 50%;
-  background: radial-gradient(circle, #fff 0, #fff 24%, var(--today) 82%); box-shadow: 0 0 0 1.5px rgba(255,255,255,.75), 0 0 18px 5px var(--today);
-  transition: opacity .4s ease, transform .5s cubic-bezier(.3,1.5,.5,1); }
-.mood-range::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%;
-  background: radial-gradient(circle, #fff 0, #fff 24%, var(--today) 82%); box-shadow: 0 0 0 1.5px rgba(255,255,255,.75), 0 0 18px 5px var(--today);
-  transition: opacity .4s ease, transform .5s cubic-bezier(.3,1.5,.5,1); }
-.js .mood-range:not(.ready)::-webkit-slider-thumb { opacity: 0; transform: scale(.2); }
-.js .mood-range:not(.ready)::-moz-range-thumb { opacity: 0; transform: scale(.2); }
-.mood-range:focus-visible { outline: 2px solid rgba(255,255,255,.6); outline-offset: 4px; border-radius: 999px; }
-.mood-labels { display: flex; justify-content: space-between; font-size: 13px; color: #9A938C; margin-top: 2px; }
+
+/* The app's horizon, where a day is rated: main.js draws it (mood_horizon.dart). App points / 3.9 = cqw */
+.horizon { position: absolute; inset: 0; opacity: 0; transform: translateY(10cqw); transition: opacity .7s ease-out, transform .9s cubic-bezier(.2,.7,.2,1); }
+.horizon.on { opacity: 1; transform: none; }
+html:not(.js) .horizon { display: none; }
+.horizon canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.h-score { position: absolute; left: 0; bottom: 20%; width: 40cqw; margin: 0 0 6.2cqw -20cqw; text-align: center; will-change: transform; }
+.h-score b { display: block; font-family: "App Display", var(--quote); font-weight: 400; font-size: 11cqw; line-height: 1.1; font-variant-numeric: lining-nums; }
+.h-score span { display: block; margin-top: .5cqw; font-size: 4.5cqw; line-height: 1.3; letter-spacing: .02em; color: rgba(255,255,255,.85); }
+.h-hint { position: absolute; left: 0; right: 0; top: 89%; margin: 0; text-align: center; font-size: 4cqw; line-height: 1.3; font-weight: 500; letter-spacing: .01em; color: rgba(255,255,255,.75); }
+.h-touch { position: absolute; left: 0; right: 0; top: calc(80% - 15.4cqw); bottom: 0; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* The real slider, for the keyboard and screen readers; the horizon is its face. */
+.mood-range { position: absolute; inset: 2cqw 4cqw 6cqw; width: auto; margin: 0; opacity: 0; pointer-events: none; }
+.horizon:has(.mood-range:focus-visible)::after { content: ""; position: absolute; inset: 65% 2cqw 2cqw; border: 2px solid rgba(255,255,255,.6); border-radius: 9cqw; pointer-events: none; }
+
 .sky-list { list-style: none; padding: 0; margin: 72px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .sky-list li { padding: 22px 24px; border-radius: var(--radius); background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); backdrop-filter: blur(6px); }
 .sky-list h3 { font-size: 20px; color: #F5F2EE; }
@@ -363,19 +347,16 @@ details.faq p, details.faq ul { margin: 12px 0 0; }
 /* Responsive */
 @media (max-width: 900px) {
   .hero .wrap, .night-top, .promise .wrap, .sky-list { grid-template-columns: 1fr; }
-  .night-top { grid-template-areas: "text" "phone" "mood"; row-gap: 40px; }
-  .mood-hint { margin-top: 0; text-align: center; }
+  .night-top { grid-template-areas: "text" "phone"; row-gap: 40px; }
   .hero { padding-top: 40px; text-align: center; }
   .hero-actions { justify-content: center; }
-  .years, .features { grid-template-columns: 1fr 1fr; }
-  .years .year:last-child { grid-column: span 2; }
+  .features { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
   section { padding: 72px 0; }
   .nav a:not(.btn) { display: none; }
-  .years, .features { grid-template-columns: 1fr; }
-  .years .year:last-child { grid-column: auto; }
+  .features { grid-template-columns: 1fr; }
   .phone { width: 300px; }
   .site-footer .wrap { flex-direction: column; align-items: flex-start; }
 }
